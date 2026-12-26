@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ramble: draw one line through every square</title>
+<meta name="description" content="A free number path puzzle. One line, every square, a new puzzle every day and 2,000 levels.">
+<link rel="canonical" href="https://griddle-studio.github.io/ramble/">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<meta name="theme-color" content="#0e1626">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://griddle-studio.github.io/ramble/">
+<meta property="og:title" content="Ramble: draw one line through every square">
+<meta property="og:description" content="A free number path puzzle. One line, every square, a new puzzle every day and 2,000 levels.">
+<meta property="og:image" content="https://griddle-studio.github.io/ramble/assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  @font-face { font-family: Nunito; src: url(assets/nunito.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+  :root { color-scheme: dark; --night: #0e1626; --board: #1c2738; --edge: #33425a; --text: #f4f6fa; --soft: #b9c4d6; --teal: #00bfa5; --gold: #ffd147; --coral: #ff5436; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--night); color: var(--text); font: 500 19px/1.55 Nunito, system-ui, sans-serif; overflow-wrap: break-word; }
+  a { color: var(--gold); }
+  a:focus-visible, video:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+  img, video { display: block; max-width: 100%; height: auto; }
+  h1, h2 { font-weight: 900; line-height: 1.08; text-wrap: balance; letter-spacing: -.01em; }
+  .hero { position: relative; isolation: isolate; padding: 28px 20px 72px; }
+  .hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(14 22 38 / .35), rgb(14 22 38 / .55) 60%, var(--night)), url(assets/meadow.webp) center 30% / cover; }
+  .hero > div { max-width: 1040px; margin: 0 auto; display: grid; gap: 36px; justify-items: center; text-align: center; }
+  .logo { width: 190px; margin: 0 auto 22px; }
+  h1 { font-size: clamp(2.7rem, 11vw, 4.6rem); }
+  .tag { margin-top: 12px; font-size: 1.45rem; font-weight: 800; color: var(--gold); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; justify-content: center; }
+  .btn { display: inline-block; padding: 15px 26px; border-radius: 16px; font-size: 1.12rem; font-weight: 900; text-decoration: none; color: #1b0d09; background: var(--coral); box-shadow: 0 5px 0 #b8321a; }
+  .btn.store { background: var(--gold); box-shadow: 0 5px 0 #b98d13; }
+  .btn:hover { filter: brightness(1.07); }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0008; }
+  .note { margin-top: 20px; color: var(--soft); font-size: 1rem; text-wrap: balance; }
+  .hero video { width: min(100%, 380px); border-radius: 28px; border: 6px solid var(--edge); background: var(--board); }
+  .line { position: relative; max-width: 1040px; margin: 0 auto; padding: 0 20px 24px; }
+  .line::before { content: ''; position: absolute; left: 37px; top: 42px; bottom: 60px; width: 14px; border-radius: 7px; background: linear-gradient(var(--teal), #7fc979 35%, var(--gold) 65%, var(--coral)); }
+  section { position: relative; padding: 24px 0 64px 68px; }
+  .stop { position: absolute; z-index: 1; left: 0; top: 18px; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: #111827; font-size: 1.4rem; font-weight: 900; line-height: 48px; text-align: center; }
+  h2 { font-size: clamp(1.75rem, 6vw, 2.5rem); margin-bottom: 16px; }
+  section p, section li { max-width: 34em; }
+  section p + p { margin-top: 14px; }
+  ul { list-style: none; padding: 0; display: grid; gap: 10px; }
+  .rule { margin-top: 16px; color: var(--soft); }
+  .shot { width: 270px; margin-top: 28px; border-radius: 26px; border: 6px solid var(--edge); }
+  .end { padding-bottom: 32px; }
+  /* The line ends on the highest number, as in the game. */
+  .end::before { content: ''; position: absolute; left: 0; top: 42px; bottom: 0; width: 48px; background: var(--night); }
+  .end .buttons { justify-content: flex-start; margin-top: 8px; }
+  footer { max-width: 1040px; margin: 0 auto; padding: 24px 20px 48px; color: var(--soft); font-size: 1rem; }
+  footer a { color: inherit; }
+  @media (min-width: 820px) {
+    .hero { padding: 48px 40px 96px; }
+    .hero > div { grid-template-columns: 1.15fr 1fr; align-items: center; justify-items: start; text-align: left; }
+    .logo { margin: 0 0 26px; width: 230px; }
+    .hero .buttons { justify-content: flex-start; }
+    .hero video { justify-self: end; }
+    .line, footer { max-width: 1120px; padding-inline: 40px; }
+    .line::before { left: 57px; }
+    section { padding-left: 96px; }
+    .pair { display: grid; grid-template-columns: 1fr 300px; gap: 48px; align-items: start; padding-bottom: 88px; }
+    .shot { margin-top: 0; width: 300px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero"><div>
+<div>
+<img class="logo" src="assets/wordmark.webp" width="460" height="211" alt="Ramble">
+<h1>One line. Every square.</h1>
+<p class="tag">Harder than it looks.</p>
+<div class="buttons">
+<a class="btn" href="https://griddle-studio.itch.io/ramble">Play in your browser</a>
+</div>
+<p class="note">Free. No account needed. Coming to Android soon.</p>
+</div>
+<video src="assets/one-square-left.mp4" poster="assets/one-square-left.jpg" width="720" height="980" autoplay muted loop playsinline aria-label="A line is drawn through a puzzle, gets stuck one square short, then is drawn again and solves it."></video>
+</div></header>
+<main class="line">
+<section>
+<span class="stop" aria-hidden="true">1</span>
+<h2>How it works</h2>
+<ul>
+<li>Start at number 1.</li>
+<li>Draw one line through every square, passing the numbers in order.</li>
+<li>Finish on the highest number. Mind the walls.</li>
+</ul>
+<p class="rule">Every puzzle has exactly one solution.</p>
+</section>
+<section class="pair">
+<span class="stop" aria-hidden="true">2</span>
+<div>
+<h2>A puzzle game that goes somewhere</h2>
+<p>Walk 42 painted paths with Griddle, from a moonlit meadow to a mountain summit. There are 2,000 levels, and a boss waits at the end of every path.</p>
+</div>
+<img class="shot" src="assets/path.webp" width="600" height="1085" loading="lazy" alt="Griddle, a smiling square, on the path to a castle at level 274.">
+</section>
+<section class="pair">
+<span class="stop" aria-hidden="true">3</span>
+<div>
+<h2>Same puzzle, everyone, every day</h2>
+<p>The daily puzzle is the same for everyone. Solve it, share your time and see if a friend can beat you. When that feels easy, try the weekly 8×8.</p>
+</div>
+<img class="shot" src="assets/weekly.webp" width="600" height="1085" loading="lazy" alt="A weekly 8×8 puzzle, partly solved.">
+</section>
+<section>
+<span class="stop" aria-hidden="true">4</span>
+<h2>Who made this?</h2>
+<p>I’m a teacher, and I make Ramble in my spare time as Griddle Studio. AI tools help me build it and paint the backgrounds.</p>
+<p>If a level annoys you, tell me which one: <a href="mailto:griddle.studio.ltd@gmail.com">griddle.studio.ltd@gmail.com</a></p>
+</section>
+<section class="end">
+<span class="stop" aria-hidden="true">5</span>
+<h2>Today’s puzzle is waiting.</h2>
+<div class="buttons">
+<a class="btn" href="https://griddle-studio.itch.io/ramble">Play in your browser</a>
+</div>
+</section>
+</main>
+<footer><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a> · Made by Griddle Studio</footer>
+<script>
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const v = document.querySelector('video');
+  v.autoplay = false;
+  v.pause();
+  v.controls = true;
+}
+</script>
+</body>
+</html>
